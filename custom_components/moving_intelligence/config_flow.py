@@ -31,7 +31,7 @@ async def _validate(username: str, apikey: str) -> str | None:
         await client.get_devices()
     except InvalidAuthError:
         return "invalid_auth"
-    except (ClientError, TimeoutError):
+    except ClientError, TimeoutError:
         return "cannot_connect"
     except Exception:
         _LOGGER.exception("Unexpected error validating Moving Intelligence credentials")
@@ -44,9 +44,7 @@ class MovingIntelligenceConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
 
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the initial step."""
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -82,9 +80,7 @@ class MovingIntelligenceConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             apikey = user_input[CONF_APIKEY]
             if not (error := await _validate(username, apikey)):
-                return self.async_update_reload_and_abort(
-                    entry, data_updates={CONF_APIKEY: apikey}
-                )
+                return self.async_update_reload_and_abort(entry, data_updates={CONF_APIKEY: apikey})
             errors["base"] = error
 
         return self.async_show_form(
