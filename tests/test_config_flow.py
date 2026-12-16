@@ -86,6 +86,8 @@ async def test_reauth_flow(
     result = await mock_config_entry.start_reauth_flow(hass)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "reauth_confirm"
+    [field] = result["data_schema"].schema.values()
+    assert field.config["type"] == "password"
     assert result["description_placeholders"]["username"] == USERNAME
 
     mock_flow_client.get_devices.side_effect = InvalidAuthError("bad")

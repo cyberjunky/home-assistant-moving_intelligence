@@ -8,6 +8,7 @@ from typing import Any
 
 from aiohttp import ClientError
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 from pymovingintelligence_ha import MovingIntelligence
 from pymovingintelligence_ha.utils import InvalidAuthError
 
@@ -20,8 +21,12 @@ from .const import CONF_APIKEY, CONF_USERNAME, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
-USER_SCHEMA = vol.Schema({vol.Required(CONF_USERNAME): str, vol.Required(CONF_APIKEY): str})
-REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_APIKEY): str})
+APIKEY_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+
+USER_SCHEMA = vol.Schema(
+    {vol.Required(CONF_USERNAME): str, vol.Required(CONF_APIKEY): APIKEY_SELECTOR}
+)
+REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_APIKEY): APIKEY_SELECTOR})
 
 
 async def _validate(username: str, apikey: str) -> str | None:
